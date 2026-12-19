@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Primary meta tags -->
+    <meta
+      name="description"
+      content="StreamOn is a popular movie app made by Nagaarjunan."
+    />
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <!-- favicon -->
+    <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml" />
+
+    <!-- google font link -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- custom css link -->
+    <link rel="stylesheet" href="./css/style.css" />
+
+    <!-- custom js link -->
+    <script src="./js/global.js" defer></script>
+    <script src="./js/detail.js" type="module"></script>
+  </head>
+
+  <body>
+    <!-- #HEADER -->
+    <header class="header">
+      <a href="./index.html" class="logo">
+        <img
+          src="./img/logo.png"
+          width="140"
+          height="32"
+          alt="StreamOn"
+        />
+      </a>
+
+      <div class="search-box" search-box>
+        <div class="search-wrapper" search-wrapper>
+          <input
+            type="text"
+            name="search"
+            aria-label="search movies"
+            placeholder="Search any movies..."
+            autocomplete="off"
+            class="search-field"
+            search-field
+          />
+          <img
+            src="./img/search.png"
+            width="24"
+            height="24"
+            alt="search"
+            class="leading-icon"
+          />
+        </div>
+
+        <button class="search-btn" search-toggler>
+          <img
+            src="./img/close.png"
+            width="24"
+            height="24"
+            alt="close search box"
+          />
+        </button>
+      </div>
+
+      <div class="search-btn" search-toggler menu-close>
+        <img
+          src="./img/search.png"
+          width="24"
+          height="24"
+          alt="open search box"
+        />
+      </div>
+
+      <button class="menu-btn" menu-btn menu-toggler>
+        <img
+          src="./img/menu.png"
+          width="24"
+          height="24"
+          alt="open menu"
+          class="menu"
+        />
+        <img
+          src="./img/menu-close.png"
+          width="24"
+          height="24"
+          alt="close menu"
+          class="close"
+        />
+      </button>
+    </header>
+    <main>
+      <!-- #SIDEBAR -->
+      <nav class="sidebar" sidebar></nav>
+      <div class="overlay" overlay menu-toggler></div>
+
+      <article class="container" page-content></article>
+    </main>
+        <script>
+    window.sheet = '1CWMWP3u743xXW8q9j_7DXZ8Ro96hwioy2z6BL-8Yhfs';
+window.API_S = "[REDACTED_GOOGLE_API_KEY]";
+window.api_U= '[REDACTED_GOOGLE_API_KEY]'; // Your YouTube key
+
+
+ const SHEET_ID = window.sheet;
+const RANGE = "Sheet1!A:E"; // Adjust the range to include all relevant columns (title and iframe data)
+const API_KEY = window.API_S;
+const TMDB_API_KEY = '[REDACTED_TMDB_API_KEY]'; // Add your TMDB API key here
+
+async function fetchData() {
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?key=${API_KEY}`;
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+        const title = document.querySelector(".heading").textContent; // Get the movie title from your HTML
+        let iframeData = null;
+
+        // Search for the movie title in the data
+        for (let row of data.values) {
+            if (row[0] === title) { // Assuming title is in column A
+                iframeData = row[4]; // Assuming iframe data is in column E
+                break;
+            }
+        }
+
+        if (iframeData) {
+            // Redirect to play.html with iframe data as a query parameter
+            const encodedIframeData = encodeURIComponent(iframeData);
+            window.location.href = `play.html?iframe=${encodedIframeData}`;
+        } else {
+            showOptions();
+        }
+    } catch (error) {
+        console.error("Error fetching data:", error);
+    }
+}
+
+async function getIMDbId(movieId) {
+    const findUrl = `https://api.themoviedb.org/3/movie/${movieId}/external_ids?api_key=${TMDB_API_KEY}`;
+    try {
+        const response = await fetch(findUrl);
+        const data = await response.json();
+        return data.imdb_id;
+    } catch (error) {
+        console.error("Error fetching IMDb ID:", error);
+    }
+    return null;
+}
+
+function showOptions() {
+    
+
+    document.getElementById("option1").addEventListener("click", async () => {
+        const movieId = window.localStorage.getItem("movieId");
+        if (movieId) {
+            const imdbId = await getIMDbId(movieId);
+            if (imdbId) {
+                window.location.href = `play.html?imdb=${imdbId}`;
+            } else {
+                showPopup();
+            }
+        } else {
+            showPopup();
+        }
+    });
+
+    document.getElementById("option2").addEventListener("click", async () => {
+        const movieId = window.localStorage.getItem("movieId");
+        if (movieId) {
+            const imdbId = await getIMDbId(movieId);
+            if (imdbId) {
+                const iframeData = `<iframe src="https://www.2embed.cc/embed/${imdbId}" width=640 height=360 frameborder="0" scrolling="no" allowfullscreen></iframe>`;
+                const encodedIframeData = encodeURIComponent(iframeData);
+                window.location.href = `play.html?iframe=${encodedIframeData}`;
+            } else {
+                showPopup();
+            }
+        } else {
+            showPopup();
+        }
+    });
+}
+
+function showPopup() {
+    const overlay = document.getElementById("overlay");
+    const popup = document.getElementById("popup");
+    overlay.classList.add("active");
+    popup.classList.add("active");
+}
+
+function closePopup() {
+    const overlay = document.getElementById("overlay");
+    const popup = document.getElementById("popup");
+    overlay.classList.remove("active");
+    popup.classList.remove("active");
+}
+
+// Call fetchData to start the process
+fetchData();
+        
+    </script>
+
+  </body>
+</html>

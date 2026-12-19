@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <title>Play Video</title>
+	<script src="./js/global.js" defer></script>
+    <style>
+        body { margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #000; }
+        
+        #iframeContainer { width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
+		.landscape {
+    /* Customize styles for landscape mode */
+    background-color: black;
+}
+
+.portrait {
+    /* Customize styles for portrait mode */
+    background-color: white;
+}
+
+    </style>
+</head>
+<body>
+  
+    <div id="iframeContainer"></div>
+    <script>
+        // Get the iframe data from the query parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const iframeData = urlParams.get('iframe');
+        const imdb_id   = urlParams.get('imdb');
+  
+        if(iframeData){
+             // Decode the iframe data and display it
+            const decodedIframeData = decodeURIComponent(iframeData);
+            console.log("Decoded iframe data:", decodedIframeData);
+            document.getElementById('iframeContainer').innerHTML = decodedIframeData;                   
+        } else {
+            console.error("No iframe data found in the query parameter.");
+        }
+    </script>
+      <div id="IndStreamPlayer" style="display:flex;"></div>
+    <script>  
+        const IndStreamPlayerConfigs = {   
+            width: 100vw,   
+            height: 100vh,   
+            id: 'IndStreamPlayer',   
+            src: imdb_id,   
+            tr: false  
+        }; 
+    </script>
+<script>
+
+</body>
+</html>
