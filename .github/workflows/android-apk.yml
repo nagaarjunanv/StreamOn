@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -27,20 +27,34 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Verify build environment
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Configure Android command-line tools
+        run: |
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install \
+            "platforms;android-33" \
+            "build-tools;33.0.2" \
+            "platform-tools"
+
+      - name: Verify tools
         run: |
           java -version
           node --version
-          npm --version
+          sdkmanager --list_installed
+          command -v avdmanager
 
-      - name: Install project dependencies
+      - name: Install Node dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Install Cordova Android platform
+      - name: Install Cordova Android
         run: npx cordova platform add android@12.0.1
-
-      - name: Check Android requirements
-        run: npx cordova requirements android
 
       - name: Configure API settings
         env:
@@ -57,17 +71,19 @@ jobs:
           };
           fs.writeFileSync(
             'www/js/config.js',
-            'window.STREAMON_CONFIG = ' + JSON.stringify(config, null, 2) + ';\n'
+            'window.STREAMON_CONFIG = ' +
+            JSON.stringify(config, null, 2) + ';\n'
           );
           NODE
 
       - name: Build debug APK
         run: npx cordova build android --debug
 
-      - name: Verify APK exists
+      - name: Verify APK
         run: |
-          test -s platforms/android/app/build/outputs/apk/debug/app-debug.apk
-          ls -lh platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          APK="platforms/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          ls -lh "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
