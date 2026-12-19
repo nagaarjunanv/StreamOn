@@ -1,0 +1,65 @@
+name: Build StreamOn Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  # TMDB_API_KEY, GOOGLE_SHEETS_API_KEY and SHEET_ID are optional GitHub Actions secrets.
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install Cordova CLI
+        run: npm install
+
+      - name: Create local app configuration from repository secrets
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          GOOGLE_SHEETS_API_KEY: ${{ secrets.GOOGLE_SHEETS_API_KEY }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+        run: |
+          cat > www/js/config.js <<'CONFIG'
+          window.STREAMON_CONFIG = {
+            TMDB_API_KEY: "$TMDB_API_KEY",
+            GOOGLE_SHEETS_API_KEY: "$GOOGLE_SHEETS_API_KEY",
+            SHEET_ID: "$SHEET_ID"
+          };
+          CONFIG
+
+      - name: Add Android platform
+        run: npx cordova platform add android@12.0.1
+
+      - name: Prepare Cordova plugins and assets
+        run: npx cordova prepare android
+
+      - name: Build debug APK
+        run: npx cordova build android --debug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StreamOn-debug-apk
+          path: platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

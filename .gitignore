@@ -1,0 +1,16 @@
+node_modules/
+platforms/
+plugins/
+.gradle/
+.gradle-cache/
+build/
+*.apk
+*.aab
+*.jks
+*.keystore
+key.properties
+.env
+.env.*
+www/js/config.js
+.DS_Store
+Thumbs.db

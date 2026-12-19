@@ -1,0 +1,21 @@
+{
+  "name": "streamon-android-reconstruction",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Reconstructed Cordova Android project from StreamOn 1.0.0 APK with playback fixes",
+  "scripts": {
+    "build:android": "cordova build android --debug"
+  },
+  "devDependencies": {
+    "cordova": "12.0.0"
+  },
+  "cordova": {
+    "platforms": ["android"],
+    "plugins": {
+      "cordova-plugin-device": {},
+      "cordova-plugin-fullscreen": {},
+      "cordova-plugin-screen-orientation": {},
+      "es6-promise-plugin": {}
+    }
+  }
+}
