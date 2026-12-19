@@ -16,50 +16,55 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Setup Java 11
+      # Latest Android command-line tools require JDK 17
+      - name: Setup JDK 17 for Android SDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '11'
+          java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK components
         run: |
-          yes | sdkmanager --licenses
           sdkmanager --install \
             "platforms;android-33" \
             "build-tools;33.0.2" \
             "platform-tools"
 
-      - name: Install compatible Gradle 7.6
-        run: |
-          curl -fL https://services.gradle.org/distributions/gradle-7.6-bin.zip \
-            -o /tmp/gradle.zip
-          sudo mkdir -p /opt/gradle
-          sudo unzip -q /tmp/gradle.zip -d /opt/gradle
-          echo "/opt/gradle/gradle-7.6/bin" >> "$GITHUB_PATH"
+      # Cordova Android 12 build uses Java 11
+      - name: Switch to JDK 11 for Cordova
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
 
-      - name: Verify build versions
+      - name: Install Gradle 7.6.2
+        run: |
+          curl -fL https://services.gradle.org/distributions/gradle-7.6.2-bin.zip -o /tmp/gradle.zip
+          sudo unzip -q /tmp/gradle.zip -d /opt
+          echo "/opt/gradle-7.6.2/bin" >> "$GITHUB_PATH"
+
+      - name: Verify versions
         run: |
           java -version
           node --version
           gradle --version
           sdkmanager --list_installed
 
-      - name: Install dependencies
+      - name: Install npm dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Install Cordova Android
+      - name: Add Cordova Android platform
         run: npx cordova platform add android@12.0.1
 
-      - name: Configure API settings
+      - name: Generate app configuration
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           GOOGLE_SHEETS_API_KEY: ${{ secrets.GOOGLE_SHEETS_API_KEY }}
@@ -79,13 +84,14 @@ jobs:
           );
           NODE
 
-      - name: Build Android APK
+      - name: Build APK
         run: npx cordova build android --debug
 
       - name: Verify APK
         run: |
           APK="platforms/android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
+          echo "APK successfully generated"
           ls -lh "$APK"
 
       - name: Upload APK
