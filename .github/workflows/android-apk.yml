@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout source
         uses: actions/checkout@v4
 
       - name: Setup Node.js
@@ -27,17 +27,47 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Verify environment
+      - name: Verify build environment
         run: |
           java -version
           node --version
           npm --version
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
 
-      - name: Build APK
+      - name: Install Cordova Android platform
+        run: npx cordova platform add android@12.0.1
+
+      - name: Check Android requirements
+        run: npx cordova requirements android
+
+      - name: Configure API settings
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          GOOGLE_SHEETS_API_KEY: ${{ secrets.GOOGLE_SHEETS_API_KEY }}
+          SHEET_ID: ${{ secrets.SHEET_ID }}
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const config = {
+            TMDB_API_KEY: process.env.TMDB_API_KEY || '',
+            GOOGLE_SHEETS_API_KEY: process.env.GOOGLE_SHEETS_API_KEY || '',
+            SHEET_ID: process.env.SHEET_ID || ''
+          };
+          fs.writeFileSync(
+            'www/js/config.js',
+            'window.STREAMON_CONFIG = ' + JSON.stringify(config, null, 2) + ';\n'
+          );
+          NODE
+
+      - name: Build debug APK
         run: npx cordova build android --debug
+
+      - name: Verify APK exists
+        run: |
+          test -s platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh platforms/android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -45,3 +75,4 @@ jobs:
           name: StreamOn-debug-apk
           path: platforms/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
