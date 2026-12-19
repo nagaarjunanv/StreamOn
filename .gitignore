@@ -1,0 +1,12 @@
+# Keep this patch repository free of generated output and secrets
+.DS_Store
+Thumbs.db
+*.jks
+*.keystore
+key.properties
+.env
+.env.*
+!.env.example
+.gradle/
+build/
+node_modules/
