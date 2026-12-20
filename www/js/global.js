@@ -27,3 +27,25 @@ const getMovieList = function (urlParam, genreName) {
 
 
 
+
+
+// Keep the StreamOn header visible while the Android keyboard is open.
+(function keepHeaderVisibleForSearch() {
+  const field = document.querySelector("[search-field]");
+  const header = document.querySelector(".header");
+  if (!field || !header) return;
+
+  field.setAttribute("inputmode", "search");
+  field.setAttribute("enterkeyhint", "search");
+  field.addEventListener("focus", function () {
+    document.body.classList.add("search-keyboard-open");
+    header.classList.add("search-focused");
+    requestAnimationFrame(function () {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    });
+  });
+  field.addEventListener("blur", function () {
+    document.body.classList.remove("search-keyboard-open");
+    header.classList.remove("search-focused");
+  });
+})();
