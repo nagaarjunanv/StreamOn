@@ -1153,7 +1153,7 @@ body.search-keyboard-open .search-box.active { position:absolute; inset:0 0 auto
   will-change:transform,opacity;
 }
 .banner-slider .slider-item.active { left:0; transform:translateX(0); opacity:1; visibility:visible; }
-.banner-slider .slider-item.slide-exit-left { transform:translateX(-100%); opacity:0; visibility:hidden; }
+.banner-slider .slider-item.slide-exit-left { transform:translateX(-100%); opacity:0; visibility:visible; }
 @media (prefers-reduced-motion: reduce) {
   .banner-slider .slider-item { transition:none; }
 }
