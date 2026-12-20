@@ -175,7 +175,7 @@ const addHeroSlide = function () {
       const active = index === normalizedIndex;
       control.classList.toggle("active", active);
       control.setAttribute("aria-pressed", active ? "true" : "false");
-      if (active) control.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      // Do not scroll the document when the active slide changes.
     });
     activeIndex = normalizedIndex;
   }
