@@ -187,7 +187,7 @@ fetchDataFromServer(
         );
         if (!response.ok) throw new Error(`Movie ID lookup failed (${response.status})`);
         const data = await response.json();
-        if (!/^tt\\d{5,12}$/.test(data?.imdb_id || "")) {
+        if (!/^tt[0-9]{5,12}$/.test(data?.imdb_id || "")) {
           throw new Error("A playback ID is not available for this movie.");
         }
         const params = new URLSearchParams({ provider: "2embed", imdb: data.imdb_id });
