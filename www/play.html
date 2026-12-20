@@ -122,6 +122,7 @@
         try { fn.call(document); } catch (err) { console.warn("Exit fullscreen failed:", err); }
       }
       shell.classList.remove("is-fullscreen");
+      applyZoom(1);
       unlockOrientation();
       const fs = window.AndroidFullScreen;
       if (fs && typeof fs.resetScreen === "function") fs.resetScreen(function(){}, function(){});
