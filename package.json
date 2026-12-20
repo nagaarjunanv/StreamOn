@@ -10,12 +10,15 @@
     "cordova": "12.0.0"
   },
   "cordova": {
-    "platforms": ["android"],
+    "platforms": [
+      "android"
+    ],
     "plugins": {
       "cordova-plugin-device": {},
       "cordova-plugin-fullscreen": {},
       "cordova-plugin-screen-orientation": {},
-      "es6-promise-plugin": {}
+      "es6-promise-plugin": {},
+      "cordova-plugin-insomnia": {}
     }
   }
 }

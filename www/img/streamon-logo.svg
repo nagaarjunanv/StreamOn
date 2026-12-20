@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190" height="48" viewBox="0 0 190 48" role="img" aria-labelledby="title">
+<title id="title">StreamOn</title>
+<defs><linearGradient id="gold" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE56A"/><stop offset="1" stop-color="#FFC928"/></linearGradient></defs>
+<circle cx="24" cy="24" r="22" fill="url(#gold)"/><circle cx="24" cy="24" r="16.5" fill="#090A0D"/>
+<path d="M20 14.8c-.9-.5-2 .1-2 1.2v16c0 1.1 1.1 1.7 2 1.2l14-8c.9-.5.9-1.8 0-2.3l-14-8.1Z" fill="#FFD43B"/>
+<path d="M20.5 18.2v11.6L30.6 24l-10.1-5.8Z" fill="#090A0D"/>
+<path d="M7.6 12.2a19.8 19.8 0 0 0 0 23.6" fill="none" stroke="#090A0D" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
+<text x="55" y="32.5" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" letter-spacing="-.7">StreamOn</text></svg>
