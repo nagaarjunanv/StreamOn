@@ -149,28 +149,62 @@ const addHeroSlide = function () {
   const sliderItems = document.querySelectorAll("[slider-item]");
   const sliderControls = document.querySelectorAll("[slider-control]");
 
-  let lastSliderItem = sliderItems[0];
-  let lastSliderControl = sliderControls[0];
+  if (!sliderItems.length || !sliderControls.length) return;
 
-  lastSliderItem.classList.add("active");
-  lastSliderControl.classList.add("active");
-  //activating the first movie slide
+  let activeIndex = 0;
+  let autoAdvanceTimer = null;
+  const slideDelay = 2000;
+  const banner = sliderItems[0].closest(".banner");
 
-  const sliderStart = function () {
-    lastSliderItem.classList.remove("active");
-    lastSliderControl.classList.remove("active");
+  function showSlide(nextIndex) {
+    const normalizedIndex = (nextIndex + sliderItems.length) % sliderItems.length;
+    sliderItems.forEach((item, index) => {
+      item.classList.toggle("active", index === normalizedIndex);
+      item.classList.toggle("slide-from-right", index === normalizedIndex);
+      item.setAttribute("aria-hidden", index === normalizedIndex ? "false" : "true");
+    });
+    sliderControls.forEach((control, index) => {
+      const active = index === normalizedIndex;
+      control.classList.toggle("active", active);
+      control.setAttribute("aria-pressed", active ? "true" : "false");
+      if (active) control.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    });
+    activeIndex = normalizedIndex;
+  }
 
-    // `this` == slider-control
-    sliderItems[Number(this.getAttribute("slider-control"))].classList.add(
-      "active"
-    );
-    this.classList.add("active");
+  function stopAutoAdvance() {
+    if (autoAdvanceTimer !== null) {
+      window.clearInterval(autoAdvanceTimer);
+      autoAdvanceTimer = null;
+    }
+  }
 
-    lastSliderItem = sliderItems[Number(this.getAttribute("slider-control"))];
-    lastSliderControl = this;
-  };
+  function startAutoAdvance() {
+    stopAutoAdvance();
+    if (sliderItems.length < 2 || document.hidden) return;
+    autoAdvanceTimer = window.setInterval(() => showSlide(activeIndex + 1), slideDelay);
+  }
 
-  addEventOnElements(sliderControls, "click", sliderStart);
+  sliderControls.forEach((control, index) => {
+    control.addEventListener("click", () => {
+      showSlide(index);
+      startAutoAdvance();
+    });
+  });
+
+  if (banner) {
+    banner.addEventListener("mouseenter", stopAutoAdvance);
+    banner.addEventListener("mouseleave", startAutoAdvance);
+    banner.addEventListener("focusin", stopAutoAdvance);
+    banner.addEventListener("focusout", startAutoAdvance);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAutoAdvance();
+    else startAutoAdvance();
+  });
+
+  showSlide(0);
+  startAutoAdvance();
 };
 
 const createMovieList = function ({ results: movieList }, title) {
