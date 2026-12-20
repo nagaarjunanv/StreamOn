@@ -158,9 +158,17 @@ const addHeroSlide = function () {
 
   function showSlide(nextIndex) {
     const normalizedIndex = (nextIndex + sliderItems.length) % sliderItems.length;
+    const previousIndex = activeIndex;
+    if (normalizedIndex !== previousIndex) {
+      const previousItem = sliderItems[previousIndex];
+      previousItem.classList.remove("slide-exit-left");
+      void previousItem.offsetWidth;
+      previousItem.classList.add("slide-exit-left");
+      window.setTimeout(() => previousItem.classList.remove("slide-exit-left"), 700);
+    }
     sliderItems.forEach((item, index) => {
       item.classList.toggle("active", index === normalizedIndex);
-      item.classList.toggle("slide-from-right", index === normalizedIndex);
+      item.classList.remove("slide-from-right");
       item.setAttribute("aria-hidden", index === normalizedIndex ? "false" : "true");
     });
     sliderControls.forEach((control, index) => {
