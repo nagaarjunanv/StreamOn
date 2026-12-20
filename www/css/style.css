@@ -809,7 +809,7 @@ html, body {
 }
 
 /* Add styles for the popup */
-        .overlay {
+        .popup-overlay {
             display: none;
             position: fixed;
             top: 0;
@@ -834,7 +834,7 @@ html, body {
             z-index: 1001;
         }
         .popup.active,
-        .overlay.active {
+        .popup-overlay.active {
             display: block;
         }
         .popup p {
