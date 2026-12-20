@@ -94,7 +94,7 @@ fetchDataFromServer(
 <div id="videoContainer"></div>
     
     <!-- Overlay and Popup elements -->
-    <div id="overlay" class="overlay"></div>
+    <div id="overlay" class="popup-overlay"></div>
     <div id="popup" class="popup">
         <p>Will be added soon.</p>
         <button onclick="closePopup()">OK</button>
