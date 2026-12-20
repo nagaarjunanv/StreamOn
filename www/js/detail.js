@@ -89,6 +89,11 @@ fetchDataFromServer(
       <button class="movie_play btn" id="option2">Option 2</button>
     </div>
   </div>
+  <div class="direct-source-box">
+    <label for="direct-video-url">Play an authorized direct video URL</label>
+    <input id="direct-video-url" type="url" inputmode="url" placeholder="https://… (MP4 / supported stream)" autocomplete="url">
+    <button type="button" class="movie_play btn" id="play-direct-url">Play in StreamOn</button>
+  </div>
 </div>
     
 <div id="videoContainer"></div>
