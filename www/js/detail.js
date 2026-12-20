@@ -174,6 +174,27 @@ fetchDataFromServer(
 
     pageContent.appendChild(movieDetail);
 
+    const directUrlInput = movieDetail.querySelector("#direct-video-url");
+    const directPlayButton = movieDetail.querySelector("#play-direct-url");
+    directPlayButton?.addEventListener("click", () => {
+      const rawUrl = directUrlInput?.value?.trim();
+      let directUrl;
+      try { directUrl = new URL(rawUrl); } catch (_) {
+        if (directUrlInput) directUrlInput.setCustomValidity("Enter a valid HTTPS video URL.");
+        directUrlInput?.reportValidity();
+        return;
+      }
+      if (directUrl.protocol !== "https:") {
+        directUrlInput.setCustomValidity("Only HTTPS video URLs are supported.");
+        directUrlInput.reportValidity();
+        return;
+      }
+      directUrlInput.setCustomValidity("");
+      const params = new URLSearchParams({ src: directUrl.href, title });
+      window.location.href = `./play.html?${params.toString()}`;
+    });
+    directUrlInput?.addEventListener("input", () => directUrlInput.setCustomValidity(""));
+
     fetchDataFromServer(
       `https://api.themoviedb.org/3/movie/${movieId}/recommendations?api_key=${api_key}&page=1`,
       addSuggestedMovies
