@@ -80,19 +80,11 @@ fetchDataFromServer(
     <img src="${imageBaseURL}w342${poster_path}" alt="${title} poster" class="img-cover">
   </figure>
   <div class="buttons-container">
-    <a href="#" class="movie_play btn" onclick="fetchData()">
-      <img src="./img/play_circle.png" width="24" height="24" aria-hidden="true" alt="play circle">
+    <button type="button" class="movie_play btn watch-now-btn" id="watch-now">
+      <img src="./img/play_circle.png" width="24" height="24" aria-hidden="true" alt="">
       <span class="span">Watch Now</span>
-    </a>
-    <div class="option">
-      <button class="movie_play btn" id="option1">Option 1</button>
-      <button class="movie_play btn" id="option2">Option 2</button>
-    </div>
-  </div>
-  <div class="direct-source-box">
-    <label for="direct-video-url">Play an authorized direct video URL</label>
-    <input id="direct-video-url" type="url" inputmode="url" placeholder="https://… (MP4 / supported stream)" autocomplete="url">
-    <button type="button" class="movie_play btn" id="play-direct-url">Play in StreamOn</button>
+    </button>
+    <p class="watch-status" id="watch-status" role="status" aria-live="polite"></p>
   </div>
 </div>
     
@@ -179,26 +171,34 @@ fetchDataFromServer(
 
     pageContent.appendChild(movieDetail);
 
-    const directUrlInput = movieDetail.querySelector("#direct-video-url");
-    const directPlayButton = movieDetail.querySelector("#play-direct-url");
-    directPlayButton?.addEventListener("click", () => {
-      const rawUrl = directUrlInput?.value?.trim();
-      let directUrl;
-      try { directUrl = new URL(rawUrl); } catch (_) {
-        if (directUrlInput) directUrlInput.setCustomValidity("Enter a valid HTTPS video URL.");
-        directUrlInput?.reportValidity();
+    const watchNowButton = movieDetail.querySelector("#watch-now");
+    const watchStatus = movieDetail.querySelector("#watch-status");
+    watchNowButton?.addEventListener("click", async () => {
+      if (!movieId || !api_key) {
+        if (watchStatus) watchStatus.textContent = "Movie information is unavailable. Please reopen this movie.";
         return;
       }
-      if (directUrl.protocol !== "https:") {
-        directUrlInput.setCustomValidity("Only HTTPS video URLs are supported.");
-        directUrlInput.reportValidity();
-        return;
+      watchNowButton.disabled = true;
+      watchNowButton.setAttribute("aria-busy", "true");
+      if (watchStatus) watchStatus.textContent = "Preparing video…";
+      try {
+        const response = await fetch(
+          `https://api.themoviedb.org/3/movie/${encodeURIComponent(movieId)}/external_ids?api_key=${encodeURIComponent(api_key)}`
+        );
+        if (!response.ok) throw new Error(`Movie ID lookup failed (${response.status})`);
+        const data = await response.json();
+        if (!/^tt\\d{5,12}$/.test(data?.imdb_id || "")) {
+          throw new Error("A playback ID is not available for this movie.");
+        }
+        const params = new URLSearchParams({ provider: "2embed", imdb: data.imdb_id });
+        window.location.href = `./play.html?${params.toString()}`;
+      } catch (error) {
+        console.error("Watch Now failed:", error);
+        if (watchStatus) watchStatus.textContent = error.message || "Unable to start playback. Please try again.";
+        watchNowButton.disabled = false;
+        watchNowButton.removeAttribute("aria-busy");
       }
-      directUrlInput.setCustomValidity("");
-      const params = new URLSearchParams({ src: directUrl.href, title });
-      window.location.href = `./play.html?${params.toString()}`;
     });
-    directUrlInput?.addEventListener("input", () => directUrlInput.setCustomValidity(""));
 
     fetchDataFromServer(
       `https://api.themoviedb.org/3/movie/${movieId}/recommendations?api_key=${api_key}&page=1`,
