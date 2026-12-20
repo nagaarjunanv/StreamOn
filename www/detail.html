@@ -119,15 +119,18 @@ async function fetchData() {
         showOptions();
         return;
     }
+    const heading = document.querySelector(".heading");
+    if (!heading) return;
     const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${RANGE}?key=${encodeURIComponent(API_KEY)}`;
     try {
         const response = await fetch(url);
+        if (!response.ok) throw new Error(`Sheets lookup failed: ${response.status}`);
         const data = await response.json();
-        const title = document.querySelector(".heading").textContent; // Get the movie title from your HTML
+        const title = heading.textContent.trim();
         let iframeData = null;
 
         // Search for the movie title in the data
-        for (let row of data.values) {
+        for (let row of (Array.isArray(data.values) ? data.values : [])) {
             if (row[0] === title) { // Assuming title is in column A
                 iframeData = row[4]; // Assuming iframe data is in column E
                 break;
@@ -207,6 +210,7 @@ function showOptions() {
 function showPopup() {
     const overlay = document.getElementById("overlay");
     const popup = document.getElementById("popup");
+    if (!overlay || !popup) return;
     overlay.classList.add("active");
     popup.classList.add("active");
 }
@@ -214,12 +218,14 @@ function showPopup() {
 function closePopup() {
     const overlay = document.getElementById("overlay");
     const popup = document.getElementById("popup");
+    if (!overlay || !popup) return;
     overlay.classList.remove("active");
     popup.classList.remove("active");
 }
 
-// Call fetchData to start the process
-fetchData();
+// The detail page is rendered by a deferred ES module. Wait until its movie
+// markup exists before looking up the optional Sheets source or binding options.
+document.addEventListener("DOMContentLoaded", fetchData, { once: true });
         
     </script>
 
