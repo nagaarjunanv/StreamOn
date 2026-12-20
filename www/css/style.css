@@ -327,8 +327,12 @@ html, body {
 \*-----------------------------------*/
 
 .header {
-  position: relative;
-  padding-block: 24px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #000;
+  min-height: 80px;
+  padding-block: 16px;
   padding-inline: 16px;
   display: flex;
   justify-content: space-between;
@@ -369,13 +373,13 @@ html, body {
   display: block;
 }
 
-.search-box {
+ .search-box {
   position: absolute;
   top: 0;
   right: 0;
-  width: 70%;
+  width: min(100%, 520px);
   height: 100%;
-  background-color: var(--background);
+  background-color: #000;
   padding: 10px 16px;
   align-items: center;
   gap: 8px;
@@ -392,8 +396,10 @@ html, body {
   flex-grow: 1;
 }
 
-.search-field {
-  background-color: var(--banner-background);
+ .search-field {
+  color-scheme: dark;
+  color: #fff;
+  background-color: #25252d;
   height: 37px;
   line-height: 48px;
   padding-inline: 44px 16px;
@@ -1119,4 +1125,35 @@ html, body {
 @media (min-width:768px) {
   .movie-detail .poster_play { position:sticky; top:18px; }
   .movie-detail .detail-box { padding-top:24px; }
+}
+
+
+/* Android keyboard/search stability */
+.header.search-focused { position:sticky; top:0; z-index:1100; background:#000; }
+.search-box.active { z-index:1101; background:#000; }
+.search-field { min-width:0; color:#fff; caret-color:#ffd43b; }
+.search-field::placeholder { color:#aaa7b3; opacity:1; }
+.search-wrapper { min-width:0; }
+body.search-keyboard-open .header { position:sticky; top:0; z-index:1100; }
+body.search-keyboard-open .search-box.active { position:absolute; inset:0 0 auto auto; width:100%; min-height:80px; padding:12px 14px; background:#000; }
+@media (max-width:480px) {
+  .header { min-height:76px; padding-block:12px; }
+  .header .logo img { width:clamp(136px, 42vw, 170px); }
+  .search-box.active { width:100%; }
+}
+
+/* Featured banner moves horizontally from right to left */
+.banner-slider { position:absolute; inset:0; overflow:hidden; }
+.banner-slider .slider-item {
+  left:0;
+  transform:translateX(100%);
+  opacity:0;
+  visibility:hidden;
+  transition:transform 650ms cubic-bezier(.22,.7,.25,1), opacity 650ms ease;
+  will-change:transform,opacity;
+}
+.banner-slider .slider-item.active { left:0; transform:translateX(0); opacity:1; visibility:visible; }
+.banner-slider .slider-item.slide-exit-left { transform:translateX(-100%); opacity:0; visibility:hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .banner-slider .slider-item { transition:none; }
 }
