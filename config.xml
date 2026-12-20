@@ -17,6 +17,7 @@
     <preference name="BackupWebStorage" value="none" />
     <plugin name="cordova-plugin-device" spec="3.0.0" />
     <plugin name="cordova-plugin-fullscreen" spec="1.3.0" />
+    <plugin name="cordova-plugin-insomnia" spec="4.3.0" />
     <plugin name="cordova-plugin-screen-orientation" spec="3.0.4" />
     <plugin name="es6-promise-plugin" spec="4.2.2" />
     <platform name="android">
